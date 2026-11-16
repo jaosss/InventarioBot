@@ -1,0 +1,8 @@
+streamlit
+groq
+pandas
+numpy
+scikit-learn
+nltk
+tensorflow
+pillow

@@ -1,0 +1,30 @@
+flowchart TD
+    Usuario([Usuario: Operador / Técnico]) -->|Texto o Fotografía| UI[Interfaz Web en Streamlit]
+
+    subgraph Nucleo [Núcleo de Procesamiento Multimodal]
+        UI -->|Consulta Escrita| NLP[Preprocesamiento NLTK<br/>Tokenización + Stemming]
+        NLP --> TFIDF[Vectorización TF-IDF]
+        TFIDF --> SVM[Clasificador SVM<br/>25 Intenciones]
+
+        UI -->|Imagen Cargada| IMG[Redimensionado 224x224 RGB]
+        IMG --> CNN[Red Neuronal EfficientNetB0<br/>Transfer Learning]
+
+        UI <--> MEM[(Memoria Corto Plazo<br/>st.session_state)]
+    end
+
+    subgraph Datos [Recursos y Base de Conocimiento Local]
+        JSON[(intenciones.json)] -.-> SVM
+        KERAS[(modelo_componentes.keras)] -.-> CNN
+        CSV[(componentes_electronicos.csv<br/>1,000 registros)]
+    end
+
+    SVM -->|Intención Detectada| PANDAS[Motor de Filtrado Pandas]
+    CNN -->|Componente + Confianza| PANDAS
+    CSV <--> PANDAS
+
+    PANDAS -->|Datos Pre-filtrados| GROQ[API Externa: Groq<br/>Modelo Qwen 3.8-27b]
+    MEM -->|Últimos 6 mensajes| GROQ
+
+    GROQ -->|Respuesta en Streaming| UI
+
+%% mermaid.live - app.diagrams.net - excalidraw.com

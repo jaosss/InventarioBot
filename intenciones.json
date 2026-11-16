@@ -1,0 +1,243 @@
+{
+    "intenciones": [
+        {
+            "tag": "saludo",
+            "patrones": [
+                "Hola",
+                "Buenos días",
+                "Qué tal",
+                "Buenas tardes",
+                "Hola bot",
+                "Hey",
+                "Qué onda"
+            ]
+        },
+        {
+            "tag": "despedida",
+            "patrones": [
+                "Adiós",
+                "Hasta luego",
+                "Nos vemos",
+                "Eso es todo",
+                "Chao",
+                "Gracias por la ayuda bye"
+            ]
+        },
+        {
+            "tag": "agradecimiento",
+            "patrones": [
+                "Muchas gracias",
+                "Te lo agradezco",
+                "Excelente servicio",
+                "Mil gracias",
+                "Genial gracias"
+            ]
+        },
+        {
+            "tag": "ayuda_capacidades",
+            "patrones": [
+                "Qué puedes hacer",
+                "Cómo funcionas",
+                "En qué me puedes ayudar",
+                "Cuáles son tus funciones",
+                "Ayuda"
+            ]
+        },
+        {
+            "tag": "precio_alto",
+            "patrones": [
+                "Cuál es el producto más caro",
+                "Qué componente tiene mayor precio",
+                "Dime el artículo más costoso",
+                "Precio más alto",
+                "Lo más caro del inventario"
+            ]
+        },
+        {
+            "tag": "precio_bajo",
+            "patrones": [
+                "Cuál es el producto más barato",
+                "Qué componente es el más económico",
+                "Artículo de menor precio",
+                "Lo más barato",
+                "Componente más accesible"
+            ]
+        },
+        {
+            "tag": "precio_promedio",
+            "patrones": [
+                "Cuál es el precio promedio",
+                "Promedio de precios de los componentes",
+                "Media de costo de los artículos",
+                "En cuánto anda el precio promedio"
+            ]
+        },
+        {
+            "tag": "rango_economico",
+            "patrones": [
+                "Qué componentes cuestan menos de 50 pesos",
+                "Artículos baratos por debajo de 100",
+                "Qué tienes económico de menos de 20 dólares",
+                "Productos de bajo costo"
+            ]
+        },
+        {
+            "tag": "rango_costoso",
+            "patrones": [
+                "Qué productos cuestan más de 500",
+                "Componentes arriba de 1000 pesos",
+                "Artículos de gama alta caros",
+                "Qué supera los 200 dólares"
+            ]
+        },
+        {
+            "tag": "stock_critico",
+            "patrones": [
+                "Qué producto tiene menos stock",
+                "Artículos por agotarse",
+                "Existencia crítica",
+                "Qué tiene menos existencia",
+                "Qué se va a acabar pronto"
+            ]
+        },
+        {
+            "tag": "sin_stock",
+            "patrones": [
+                "Qué productos están agotados",
+                "Componentes en cero existencias",
+                "Qué no hay en inventario",
+                "Artículos sin stock",
+                "Qué está en ceros"
+            ]
+        },
+        {
+            "tag": "sobre_stock",
+            "patrones": [
+                "Qué producto tiene más existencias",
+                "De qué componente tenemos más",
+                "Mayor cantidad en almacén",
+                "Sobrestock en inventario",
+                "Qué abunda más"
+            ]
+        },
+        {
+            "tag": "total_unidades",
+            "patrones": [
+                "Cuántas piezas hay en total",
+                "Suma total de existencias",
+                "Cuántos componentes físicos tenemos",
+                "Total de unidades en almacén"
+            ]
+        },
+        {
+            "tag": "total_productos_unicos",
+            "patrones": [
+                "Cuántos productos distintos hay",
+                "Cuántos tipos de componentes manejan",
+                "Total de registros en el catálogo",
+                "Cuántos SKU existen"
+            ]
+        },
+        {
+            "tag": "en_camino",
+            "patrones": [
+                "Qué productos vienen en camino",
+                "Próximas existencias",
+                "Pedidos pendientes por llegar",
+                "Qué hay en pedido",
+                "Mercancía en tránsito"
+            ]
+        },
+        {
+            "tag": "sin_pedidos_camino",
+            "patrones": [
+                "Qué productos no tienen pedido en camino",
+                "Artículos sin reabastecimiento",
+                "Qué no viene en camino",
+                "Componentes sin orden de compra"
+            ]
+        },
+        {
+            "tag": "reabastecimiento_urgente",
+            "patrones": [
+                "Qué urge pedir",
+                "Qué está agotado y no viene en camino",
+                "Componentes críticos sin pedido",
+                "Alerta de resurtido urgente"
+            ]
+        },
+        {
+            "tag": "valor_total_inventario",
+            "patrones": [
+                "Cuánto vale todo el inventario",
+                "Valor monetario del almacén",
+                "Capital total en componentes",
+                "Costo total de todas las existencias"
+            ]
+        },
+        {
+            "tag": "producto_mayor_valor_total",
+            "patrones": [
+                "Qué producto representa más dinero en stock",
+                "Mayor inversión por componente",
+                "Qué artículo acumula más valor en almacén"
+            ]
+        },
+        {
+            "tag": "buscar_microcontroladores",
+            "patrones": [
+                "Qué placas arduino tienen",
+                "Busco microcontroladores esp32",
+                "Tienes raspberry pi",
+                "Muéstrame tarjetas de desarrollo",
+                "Microcontroladores disponibles"
+            ]
+        },
+        {
+            "tag": "buscar_sensores",
+            "patrones": [
+                "Qué sensores manejan",
+                "Tienes sensor ultrasónico o de temperatura",
+                "Busco módulos sensores",
+                "Catálogo de sensores"
+            ]
+        },
+        {
+            "tag": "buscar_pasivos",
+            "patrones": [
+                "Tienes resistencias y capacitores",
+                "Busco potenciómetros o inductores",
+                "Componentes pasivos disponibles",
+                "Inventario de condensadores"
+            ]
+        },
+        {
+            "tag": "buscar_semiconductores",
+            "patrones": [
+                "Tienes transistores o diodos",
+                "Busco circuitos integrados mosfet",
+                "Inventario de rectificadores",
+                "Semiconductores en stock"
+            ]
+        },
+        {
+            "tag": "buscar_optoelectronica",
+            "patrones": [
+                "Tienes leds o displays",
+                "Busco pantallas lcd u oled",
+                "Componentes luminosos disponibles",
+                "Diodos emisores de luz"
+            ]
+        },
+        {
+            "tag": "buscar_componente",
+            "patrones": [
+                "Busco un componente específico",
+                "Cuántos hay de este artículo",
+                "Verifica disponibilidad de pieza",
+                "Información sobre un producto del catálogo",
+                "Quiero consultar un código"
+            ]
+        }
+    ]
+}
