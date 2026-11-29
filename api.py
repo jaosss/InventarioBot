@@ -1,4 +1,9 @@
 import os
+
+# 1. FORZAR CPU ANTES DE IMPORTAR TENSORFLOW
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+
 import re
 import json
 import time
@@ -19,10 +24,6 @@ from nltk.stem import SnowballStemmer
 from nltk.tokenize import word_tokenize
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
-
-# FORZAR CPU RENDER NO TIENE GPU
-os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
 # CONFIGURACIÓN DE LOGGING (MONITOREO)
 logging.basicConfig(
@@ -130,8 +131,8 @@ CLASES_VISUALES = [
     "resistencia_10k", "transistor_2n2222"
 ]
 
-# GROQ & INVENTARIO CSV 
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+# GROQ & INVENTARIO CSV (Con limpieza de espacios en la API Key)
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 cliente_groq = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 if not cliente_groq:
     logger.warning("Variable de entorno GROQ_API_KEY no detectada.")
@@ -196,17 +197,27 @@ def generar_respuesta_llm(datos_contexto: str, historial: list) -> str:
         "Responde de forma clara, concisa y usando viñetas y negritas.\n\n"
         f"Datos del sistema:\n{datos_contexto}"
     )
-    mensajes = [{"role": "system", "content": instrucciones}] + historial[-6:]
+    
+    # Sanitizar historial para garantizar que solo lleve 'role' y 'content' válidos
+    historial_limpio = [
+        {"role": m["role"], "content": str(m["content"])}
+        for m in historial[-6:]
+        if isinstance(m, dict) and "role" in m and "content" in m
+    ]
+    mensajes = [{"role": "system", "content": instrucciones}] + historial_limpio
     
     try:
         completado = cliente_groq.chat.completions.create(
             model="qwen/qwen3.8-27b",
-            messages=mensajes
+            messages=mensajes,
+            max_tokens=700,      # 👈 Evita superar el límite de 1,000 OTPM del plan gratuito
+            temperature=0.3      # 👈 Respuestas más directas y precisas sobre el inventario
         )
         return completado.choices[0].message.content
     except GroqError as e:
         logger.error(f"Error en la API externa de Groq: {e}")
-        raise HTTPException(status_code=502, detail="Error de comunicación con el proveedor de IA (Groq).")
+        raise HTTPException(status_code=502, detail=f"Error de Groq: {str(e)}")
+
 
 # ESQUEMAS CON VALIDACIÓN
 class SolicitudChat(BaseModel):
@@ -223,7 +234,11 @@ class SolicitudChat(BaseModel):
 # ENDPOINTS
 @app.get("/")
 def raiz():
-    return {"servicio": "InventarioBot API", "documentacion": "/docs", "monitoreo": "/health"}
+    return {
+        "servicio": "InventarioBot API",
+        "documentacion": "/docs",
+        "monitoreo": "/health"
+    }
 
 @app.get("/health")
 def health_check():
@@ -236,51 +251,77 @@ def health_check():
     }
     todo_ok = all(v in ["ok", "cargado", "disponible", "configurada"] for v in estado_componentes.values())
     status_code = 200 if todo_ok else 503
+    
     return JSONResponse(
         status_code=status_code,
-        content={"estado_general": "saludable" if todo_ok else "degradado", "detalles": estado_componentes}
+        content={
+            "estado_general": "saludable" if todo_ok else "degradado",
+            "detalles": estado_componentes
+        }
     )
 
 @app.post("/api/chat")
 def endpoint_chat(solicitud: SolicitudChat):
     intencion = detectar_intencion(solicitud.mensaje)
     logger.info(f"Chat recibido | Intención detectada: '{intencion}'")
+    
     datos_contexto = buscar_en_inventario(solicitud.mensaje, intencion)
     historial_actualizado = solicitud.historial + [{"role": "user", "content": solicitud.mensaje}]
     respuesta = generar_respuesta_llm(datos_contexto, historial_actualizado)
-    return {
-            "intencion": intencion,
-            "respuesta": respuesta
-        }
     
+    return {
+        "intencion": intencion,
+        "respuesta": respuesta
+    }
+
 @app.post("/api/imagen")
 async def endpoint_imagen(file: UploadFile = File(...)):
     if modelo_visual is None:
-        raise HTTPException(status_code=503, detail="El modelo de visión artificial no está disponible en el servidor.")
+        raise HTTPException(
+            status_code=503,
+            detail="El modelo de visión artificial no está disponible en el servidor."
+        )
+        
     if file.content_type not in ["image/jpeg", "image/png", "image/jpg"]:
         logger.warning(f"Archivo rechazado por tipo MIME inválido: {file.content_type}")
-        raise HTTPException(status_code=400, detail="Formato no soportado. Sube una imagen JPG o PNG.")
+        raise HTTPException(
+            status_code=400,
+            detail="Formato no soportado. Sube una imagen JPG o PNG."
+        )
+        
     try:
         contenido = await file.read()
-        if len(contenido) > 5 * 1024 * 1024:  # Límite de 5 MB
-            raise HTTPException(status_code=400, detail="La imagen supera el tamaño máximo permitido (5 MB).")
+        if len(contenido) > 5 * 1024 * 1024:
+            raise HTTPException(
+                status_code=400,
+                detail="La imagen supera el tamaño máximo permitido (5 MB)."
+            )
         imagen_pil = Image.open(BytesIO(contenido)).convert("RGB").resize((224, 224))
     except UnidentifiedImageError:
         logger.warning("Se recibió un archivo corrupto o que no es una imagen válida.")
-        raise HTTPException(status_code=400, detail="El archivo enviado está dañado o no es una imagen válida.")
-    
+        raise HTTPException(
+            status_code=400,
+            detail="El archivo enviado está dañado o no es una imagen válida."
+        )
+        
     img_array = np.expand_dims(np.array(imagen_pil), axis=0)
     predicciones = modelo_visual.predict(img_array, verbose=0)
     idx = int(np.argmax(predicciones[0]))
     componente = CLASES_VISUALES[idx]
     confianza = round(float(predicciones[0][idx]) * 100, 2)
+    
     logger.info(f"Imagen clasificada -> Componente: '{componente}' | Confianza: {confianza}%")
+    
     datos_csv = buscar_en_inventario(componente, "buscar_componente")
     datos_contexto = (
         f"VISIÓN ARTIFICIAL: Se detectó '{componente.upper()}' con {confianza}% de confianza.\n"
         f"INVENTARIO CSV:\n{datos_csv}"
     )
-    respuesta = generar_respuesta_llm(datos_contexto, [{"role": "user", "content": f"Analiza el componente {componente}"}])
+    respuesta = generar_respuesta_llm(
+        datos_contexto,
+        [{"role": "user", "content": f"Analiza el componente {componente}"}]
+    )
+    
     return {
         "componente": componente,
         "confianza": confianza,
