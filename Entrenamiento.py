@@ -79,7 +79,6 @@ predicciones = modelo_visual.predict(val_gen)
 y_pred = np.argmax(predicciones, axis=1)
 y_true = val_gen.classes
 
-# Generar la lista exacta de índices [0, 1, 2, ..., 9] para evitar el ValueError
 indices_clases = list(range(num_clases))
 
 print("\n--- EVALUACIÓN DEL MODELO VISUAL ---")
