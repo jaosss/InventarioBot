@@ -4,7 +4,7 @@ pandas
 numpy
 scikit-learn
 nltk
-tensorflow
+tensorflow-cpu
 pillow
 fastapi
 uvicorn
