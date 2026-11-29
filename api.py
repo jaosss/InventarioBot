@@ -193,8 +193,11 @@ def generar_respuesta_llm(datos_contexto: str, historial: list) -> str:
         raise HTTPException(status_code=503, detail="Servicio de IA no configurado (falta GROQ_API_KEY).")
     
     instrucciones = (
-        "Eres InventarioBot, experto en electrónica e inventarios. "
-        "Responde de forma clara, concisa y usando viñetas y negritas.\n\n"
+        "Eres InventarioBot Multimodal, un asistente experto en electrónica e inventarios.\n"
+        "CAPACIDADES DEL SISTEMA:\n"
+        "- Sí puedes identificar y analizar fotografías de componentes electrónicos gracias a tu módulo integrado de Visión Artificial (CNN).\n"
+        "- Si el usuario pregunta si puedes ver o analizar imágenes, indícale amablemente que puede subir una fotografía (JPG o PNG) en el panel lateral izquierdo ('Reconocimiento Visual') y presionar 'Analizar imagen en inventario' para identificar el componente y consultar su stock.\n"
+        "- Responde siempre de forma clara, concisa y usando viñetas y negritas.\n\n"
         f"Datos del sistema:\n{datos_contexto}"
     )
     
