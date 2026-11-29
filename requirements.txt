@@ -6,3 +6,8 @@ scikit-learn
 nltk
 tensorflow
 pillow
+fastapi
+uvicorn
+python-multipart
+pydantic
+requests
