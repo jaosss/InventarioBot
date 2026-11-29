@@ -20,7 +20,11 @@ from nltk.tokenize import word_tokenize
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 
-# --- CONFIGURACIÓN DE LOGGING (MONITOREO) ---
+# FORZAR CPU RENDER NO TIENE GPU
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+
+# CONFIGURACIÓN DE LOGGING (MONITOREO)
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
@@ -42,7 +46,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# --- MIDDLEWARE DE MONITOREO DE TIEMPO Y ERRORES GLOBALES ---
+# MIDDLEWARE DE MONITOREO DE TIEMPO Y ERRORES GLOBALES
 @app.middleware("http")
 async def monitorear_peticiones(request: Request, call_next):
     inicio = time.perf_counter()
@@ -63,7 +67,7 @@ async def monitorear_peticiones(request: Request, call_next):
             content={"error": "Error interno inesperado en el servidor.", "detalle": str(exc)}
         )
 
-# --- 1. INICIALIZAR NLTK ---
+# INICIALIZAR NLTK
 try:
     ruta_nltk_local = os.path.join(os.getcwd(), "nltk_data")
     if os.path.exists(ruta_nltk_local) and ruta_nltk_local not in nltk.data.path:
@@ -82,7 +86,7 @@ def preprocesar_texto(texto: str) -> str:
     tokens_procesados = [stemmer.stem(p) for p in tokens if p not in stop_words]
     return " ".join(tokens_procesados)
 
-# --- 2. ENTRENAR CLASIFICADOR SVM ---
+# ENTRENAR CLASIFICADOR SVM
 try:
     with open("intenciones.json", "r", encoding="utf-8") as archivo:
         dataset_intenciones = json.load(archivo)
@@ -108,7 +112,7 @@ def detectar_intencion(mensaje: str) -> str:
     vector = vectorizador_tfidf.transform([limpio])
     return str(clasificador_svm.predict(vector)[0])
 
-# --- 3. CARGAR MODELO VISUAL CNN ---
+# CARGAR MODELO VISUAL CNN
 ruta_modelo = "modelo_componentes.keras"
 modelo_visual = None
 if os.path.exists(ruta_modelo):
@@ -126,7 +130,7 @@ CLASES_VISUALES = [
     "resistencia_10k", "transistor_2n2222"
 ]
 
-# --- 4. GROQ & INVENTARIO CSV ---
+# GROQ & INVENTARIO CSV 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
 cliente_groq = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 if not cliente_groq:
@@ -204,7 +208,7 @@ def generar_respuesta_llm(datos_contexto: str, historial: list) -> str:
         logger.error(f"Error en la API externa de Groq: {e}")
         raise HTTPException(status_code=502, detail="Error de comunicación con el proveedor de IA (Groq).")
 
-# --- ESQUEMAS CON VALIDACIÓN ---
+# ESQUEMAS CON VALIDACIÓN
 class SolicitudChat(BaseModel):
     mensaje: str = Field(..., min_length=1, max_length=500, description="Consulta del usuario")
     historial: list = Field(default=[], description="Historial reciente de conversación")
@@ -216,7 +220,7 @@ class SolicitudChat(BaseModel):
             raise ValueError("El mensaje no puede estar vacío.")
         return v.strip()
 
-# --- ENDPOINTS ---
+# ENDPOINTS
 @app.get("/")
 def raiz():
     return {"servicio": "InventarioBot API", "documentacion": "/docs", "monitoreo": "/health"}
