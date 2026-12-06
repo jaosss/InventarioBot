@@ -1,30 +1,52 @@
 flowchart TD
-    Usuario([Usuario: Operador / Técnico]) -->|Texto o Fotografía| UI[Interfaz Web en Streamlit]
+    Usuario([Usuario: Operador / Técnico]) -->|Texto o Fotografía| UI[Frontend: Interfaz Web en Streamlit]
 
-    subgraph Nucleo [Núcleo de Procesamiento Multimodal]
-        UI -->|Consulta Escrita| NLP[Preprocesamiento NLTK<br/>Tokenización + Stemming]
-        NLP --> TFIDF[Vectorización TF-IDF]
-        TFIDF --> SVM[Clasificador SVM<br/>25 Intenciones]
-
-        UI -->|Imagen Cargada| IMG[Redimensionado 224x224 RGB]
-        IMG --> CNN[Red Neuronal EfficientNetB0<br/>Transfer Learning]
-
-        UI <--> MEM[(Memoria Corto Plazo<br/>st.session_state)]
+    subgraph Frontend [Capa de Presentación - Streamlit]
+        UI <--> MEM[(Memoria de Sesión<br/>st.session_state)]
+        UI -.->|GET /health| HEALTH_UI[Monitor de Estado API]
     end
 
-    subgraph Datos [Recursos y Base de Conocimiento Local]
+    subgraph Backend [Backend: API REST en FastAPI + Middleware]
+        direction TB
+        MW[Middleware de Observabilidad<br/>Logging & X-Process-Time-Ms]
+        EP_CHAT[POST /api/chat<br/>Validación Pydantic]
+        EP_IMG[POST /api/imagen<br/>Validación MIME & Max 5MB]
+        EP_HEALTH[GET /health<br/>Diagnóstico de Servicios]
+
+        MW --> EP_CHAT & EP_IMG & EP_HEALTH
+
+        subgraph NLP_Pipe [Pipeline NLP Clásico]
+            NLP[Preprocesamiento NLTK<br/>Stopwords + SnowballStemmer] --> TFIDF[Vectorización TF-IDF]
+            TFIDF --> SVM[Clasificador LinearSVC]
+        end
+
+        subgraph CV_Pipe [Pipeline Visión Artificial - CPU]
+            IMG[Preprocesamiento PIL<br/>224x224 px RGB] --> CNN[Modelo CNN Keras<br/>10 Clases de Componentes]
+        end
+
+        EP_CHAT -->|Mensaje| NLP
+        EP_IMG -->|Imagen| IMG
+
+        SVM -->|Intención| PANDAS[Motor de Consulta Pandas]
+        CNN -->|Componente + % Confianza| PANDAS
+        PANDAS -->|Contexto + Últimos 6 msgs| LLM[Orquestador LLM]
+    end
+
+    subgraph Datos [Recursos y Datos Locales]
         JSON[(intenciones.json)] -.-> SVM
         KERAS[(modelo_componentes.keras)] -.-> CNN
-        CSV[(componentes_electronicos.csv<br/>1,000 registros)]
+        CSV[(componentes_electronicos.csv)] <--> PANDAS
     end
 
-    SVM -->|Intención Detectada| PANDAS[Motor de Filtrado Pandas]
-    CNN -->|Componente + Confianza| PANDAS
-    CSV <--> PANDAS
+    GROQ([API Externa: Groq<br/>qwen/qwen3.8-27b · max_tokens=700])
 
-    PANDAS -->|Datos Pre-filtrados| GROQ[API Externa: Groq<br/>Modelo Qwen 3.8-27b]
-    MEM -->|Últimos 6 mensajes| GROQ
+    %% Conexiones entre Frontend, Backend y Externos
+    UI -->|JSON: mensaje + historial| MW
+    UI -->|Multipart: archivo JPG/PNG| MW
+    HEALTH_UI -.-> EP_HEALTH
 
-    GROQ -->|Respuesta en Streaming| UI
+    LLM <-->|HTTPS / JSON| GROQ
+    LLM -->|Respuesta JSON| UI
+
 
 %% mermaid.live - app.diagrams.net - excalidraw.com

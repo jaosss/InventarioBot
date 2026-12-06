@@ -1,0 +1,65 @@
+================================================================ test session starts =================================================================
+platform darwin -- Python 3.13.11, pytest-9.2.0, pluggy-1.7.0 -- /Users/jaos/Documents/Untitled/SD-LOG_V18/.venv/bin/python3.13
+cachedir: .pytest_cache
+rootdir: /Users/jaos/Documents/Untitled/InventarioBot
+plugins: anyio-4.16.0
+collected 5 items                                                                                                                                    
+
+tests/test_inventario_bot.py::test_health_check PASSED                                                                                         [ 20%]
+tests/test_inventario_bot.py::test_chat_mensaje_vacio PASSED                                                                                   [ 40%]
+tests/test_inventario_bot.py::test_chat_consulta_valida FAILED                                                                                 [ 60%]
+tests/test_inventario_bot.py::test_imagen_formato_invalido PASSED                                                                              [ 80%]
+tests/test_inventario_bot.py::test_imagen_valida_sintetica FAILED                                                                              [100%]
+
+====================================================================== FAILURES ======================================================================
+_____________________________________________________________ test_chat_consulta_valida ______________________________________________________________
+
+client = <starlette.testclient.TestClient object at 0x10afd0440>
+
+    def test_chat_consulta_valida(client):
+        res = client.post("/api/chat", json={"mensaje": "Hola", "historial": []})
+>       assert res.status_code == 200
+E       assert 503 == 200
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests/test_inventario_bot.py:36: AssertionError
+----------------------------------------------------------------- Captured log call ------------------------------------------------------------------
+ERROR    InventarioBot-API:api.py:192 Intento de llamar a Groq sin API Key configurada.
+____________________________________________________________ test_imagen_valida_sintetica ____________________________________________________________
+
+client = <starlette.testclient.TestClient object at 0x10afd0440>
+
+    def test_imagen_valida_sintetica(client):
+        # Crea una imagen RGB válida en memoria para probar el pipeline CNN
+        img = Image.new("RGB", (300, 300), color="red")
+        buffer = BytesIO()
+        img.save(buffer, format="JPEG")
+        buffer.seek(0)
+    
+        res = client.post("/api/imagen", files={"file": ("test.jpg", buffer, "image/jpeg")})
+>       assert res.status_code == 200
+E       assert 503 == 200
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests/test_inventario_bot.py:57: AssertionError
+----------------------------------------------------------------- Captured log call ------------------------------------------------------------------
+ERROR    InventarioBot-API:api.py:192 Intento de llamar a Groq sin API Key configurada.
+============================================================== short test summary info ===============================================================
+FAILED tests/test_inventario_bot.py::test_chat_consulta_valida - assert 503 == 200
+FAILED tests/test_inventario_bot.py::test_imagen_valida_sintetica - assert 503 == 200
+============================================================ 2 failed, 3 passed in 26.97s ============================================================
+
+================================================================ test session starts =================================================================
+platform darwin -- Python 3.13.11, pytest-9.2.0, pluggy-1.7.0 -- /Users/jaos/Documents/Untitled/SD-LOG_V18/.venv/bin/python3.13
+cachedir: .pytest_cache
+rootdir: /Users/jaos/Documents/Untitled/InventarioBot
+plugins: anyio-4.16.0
+collected 5 items                                                                                                                                    
+
+tests/test_inventario_bot.py::test_health_check PASSED                                                                                         [ 20%]
+tests/test_inventario_bot.py::test_chat_mensaje_vacio PASSED                                                                                   [ 40%]
+tests/test_inventario_bot.py::test_chat_consulta_valida PASSED                                                                                 [ 60%]
+tests/test_inventario_bot.py::test_imagen_formato_invalido PASSED                                                                              [ 80%]
+tests/test_inventario_bot.py::test_imagen_valida_sintetica PASSED                                                                              [100%]
+
+================================================================= 5 passed in 8.18s ==================================================================
